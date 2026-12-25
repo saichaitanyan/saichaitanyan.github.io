@@ -6,6 +6,8 @@
 
   <title>Sai Chaitanya Nare | Senior Software Engineer</title>
 
+  <link rel="alternate" type="text/markdown" href="/profile.md" title="Profile in Markdown">
+
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
@@ -90,12 +92,99 @@
       font-size: 0.8rem;
     }
 
+    nav > div {
+      display: flex;
+      align-items: center;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      margin-left: 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .view-toggle button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border: none;
+      background: none;
+      color: var(--muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .view-toggle button[aria-pressed="true"] {
+      background: var(--accent);
+      color: white;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .view-toggle button:focus-visible {
+      outline-color: var(--text);
+      outline-offset: -3px;
+    }
+
+    .agent-intro {
+      margin-top: 1.5rem;
+    }
+
+    .agent-actions .btn {
+      background: none;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .agent-actions .btn.primary {
+      background: var(--accent);
+    }
+
+    .terminal {
+      margin-top: 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .terminal-bar {
+      padding: 0.7rem 1.25rem;
+      overflow-wrap: anywhere;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .terminal-bar,
+    .terminal pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+    }
+
+    .terminal pre {
+      padding: 1.25rem;
+      background: var(--card);
+      line-height: 1.65;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    footer a {
+      color: inherit;
+    }
+
     section {
       margin-top: 3.5rem;
       scroll-margin-top: 5rem;
     }
 
-    .container > section:first-child {
+    #human-view > section:first-child {
       margin-top: 1.5rem;
     }
 
@@ -209,6 +298,12 @@
       margin-bottom: 1rem;
     }
 
+    @media (max-width: 350px) {
+      nav a[href="#"] {
+        display: none;
+      }
+    }
+
     @media (max-width: 600px) {
       .container {
         padding: 1.25rem;
@@ -219,12 +314,25 @@
       }
 
       nav a,
+      .view-toggle,
       .theme-toggle {
-        margin-left: 0.8rem;
+        margin-left: 0.6rem;
       }
 
       nav a {
-        font-size: 0.8rem;
+        font-size: 0.75rem;
+      }
+
+      .view-toggle button {
+        padding: 6px 7px;
+      }
+
+      .view-toggle .label {
+        display: none;
+      }
+
+      .theme-toggle {
+        padding: 6px 7px;
       }
 
       h1 {
@@ -244,12 +352,18 @@
       <a href="#projects">Work</a>
       <a href="#experience">Experience</a>
       <a href="#skills">Skills</a>
+      <span class="view-toggle" role="group" aria-label="Choose view">
+        <button type="button" data-view="human" aria-pressed="true" aria-label="Human view" title="Human view"><span aria-hidden="true">👤</span><span class="label">Human</span></button>
+        <button type="button" data-view="agent" aria-pressed="false" aria-label="Agent view" title="Agent view"><span aria-hidden="true">🤖</span><span class="label">Agent</span></button>
+      </span>
       <button class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Toggle light and dark theme">🌗</button>
     </div>
   </nav>
 </header>
 
 <div class="container">
+
+  <main id="human-view">
 
   <!-- HERO -->
   <section class="fade">
@@ -448,8 +562,26 @@
     </div>
   </section>
 
+  </main>
+
+  <!-- AGENT VIEW -->
+  <section id="agent-view" class="agent-intro" hidden>
+    <h2>Agent view</h2>
+    <p>The same profile as Markdown, for AI assistants and agents. Copy it into a chat, or point an agent at the raw file.</p>
+
+    <div class="agent-actions">
+      <button class="btn primary" type="button" id="copy-md">Copy Markdown</button>
+      <a class="btn" href="/profile.md">Open raw file</a>
+    </div>
+
+    <div class="terminal">
+      <div class="terminal-bar">$ curl https://saichaitanyan.github.io/profile.md</div>
+      <pre id="agent-md" tabindex="0" aria-label="Profile in Markdown">Loading…</pre>
+    </div>
+  </section>
+
   <footer>
-    © 2026 Sai Chaitanya Nare — Built with intent.
+    © 2026 Sai Chaitanya Nare — Built with intent. | <a href="/profile.md">Markdown version</a>
   </footer>
 
 </div>
@@ -467,6 +599,68 @@
   function openLink(url) {
     window.open(url, "_blank");
   }
+
+  // Human / Agent view. profile.md is the only source for the agent view.
+  const views = { human: document.getElementById("human-view"), agent: document.getElementById("agent-view") };
+  const agentMd = document.getElementById("agent-md");
+  const copyButton = document.getElementById("copy-md");
+  let markdown = null;
+
+  async function loadMarkdown() {
+    if (markdown !== null) return;
+    try {
+      const response = await fetch("/profile.md");
+      if (!response.ok) throw new Error(response.status);
+      markdown = await response.text();
+      agentMd.textContent = markdown;
+    } catch {
+      agentMd.textContent = "Could not load the profile. Use the Open raw file button instead.";
+    }
+  }
+
+  function setView(view) {
+    for (const name in views) views[name].hidden = name !== view;
+    document.querySelectorAll("[data-view]").forEach(button => {
+      button.setAttribute("aria-pressed", String(button.dataset.view === view));
+    });
+    const url = new URL(location.href);
+    if (view === "agent") {
+      url.searchParams.set("view", "agent");
+      url.hash = "";
+      loadMarkdown();
+    } else {
+      url.searchParams.delete("view");
+    }
+    history.replaceState(null, "", url);
+  }
+
+  document.querySelectorAll("[data-view]").forEach(button => {
+    button.addEventListener("click", () => {
+      if (button.getAttribute("aria-pressed") === "true") return;
+      setView(button.dataset.view);
+      window.scrollTo(0, 0);
+    });
+  });
+
+  // Menu links point at sections of the human view, so switch back first.
+  document.querySelectorAll("nav a").forEach(link => {
+    link.addEventListener("click", () => setView("human"));
+  });
+
+  copyButton.addEventListener("click", async () => {
+    await loadMarkdown();
+    let message = "Copy failed";
+    try {
+      if (markdown !== null) {
+        await navigator.clipboard.writeText(markdown);
+        message = "Copied";
+      }
+    } catch {}
+    copyButton.textContent = message;
+    setTimeout(() => { copyButton.textContent = "Copy Markdown"; }, 2000);
+  });
+
+  if (new URLSearchParams(location.search).get("view") === "agent") setView("agent");
 
   const observer = new IntersectionObserver(entries => {
     entries.forEach(e => {

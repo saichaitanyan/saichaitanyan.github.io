@@ -1,0 +1,12 @@
+# Sai Chaitanya Nare
+
+> Portfolio of Sai Chaitanya Nare, a Senior Software Engineer with 9+ years of experience.
+
+## Profile
+
+- [Full profile in Markdown](https://saichaitanyan.github.io/profile.md): projects, experience, skills and education. Same content as the web page.
+
+## Links
+
+- [GitHub](https://github.com/saichaitanyan): public code
+- [LinkedIn](https://www.linkedin.com/in/nschaitanya): professional profile
