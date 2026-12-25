@@ -97,40 +97,66 @@
       align-items: center;
     }
 
-    .view-toggle {
-      display: inline-flex;
-      margin-left: 1.5rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
+    .view-switch {
+      position: fixed;
+      bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      gap: 0.25rem;
+      padding: 2px 6px;
+      border: none;
+      border-radius: 6px;
+      background: var(--text);
+      color: var(--bg);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
     }
 
-    .view-toggle button {
-      display: inline-flex;
+    .view-switch label {
+      display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      border: none;
-      background: none;
-      color: var(--muted);
+      gap: 9px;
+      padding: 8px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.8rem;
+      text-transform: uppercase;
       cursor: pointer;
     }
 
-    .view-toggle button[aria-pressed="true"] {
-      background: var(--accent);
-      color: white;
+    .view-switch input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      outline: 1px solid currentColor;
+      outline-offset: 2px;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .view-switch input:checked {
+      background: currentColor;
+    }
+
+    .view-switch label:has(input:focus-visible) {
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
 
     button:focus-visible,
     a:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
-    }
-
-    .view-toggle button:focus-visible {
-      outline-color: var(--text);
-      outline-offset: -3px;
     }
 
     .agent-intro {
@@ -278,6 +304,7 @@
 
     footer {
       margin-top: 4rem;
+      padding-bottom: 4rem;
       text-align: center;
       font-size: 0.8rem;
       color: var(--muted);
@@ -298,12 +325,6 @@
       margin-bottom: 1rem;
     }
 
-    @media (max-width: 350px) {
-      nav a[href="#"] {
-        display: none;
-      }
-    }
-
     @media (max-width: 600px) {
       .container {
         padding: 1.25rem;
@@ -314,25 +335,12 @@
       }
 
       nav a,
-      .view-toggle,
       .theme-toggle {
-        margin-left: 0.6rem;
+        margin-left: 0.8rem;
       }
 
       nav a {
-        font-size: 0.75rem;
-      }
-
-      .view-toggle button {
-        padding: 6px 7px;
-      }
-
-      .view-toggle .label {
-        display: none;
-      }
-
-      .theme-toggle {
-        padding: 6px 7px;
+        font-size: 0.8rem;
       }
 
       h1 {
@@ -352,14 +360,16 @@
       <a href="#projects">Work</a>
       <a href="#experience">Experience</a>
       <a href="#skills">Skills</a>
-      <span class="view-toggle" role="group" aria-label="Choose view">
-        <button type="button" data-view="human" aria-pressed="true" aria-label="Human view" title="Human view"><span aria-hidden="true">👤</span><span class="label">Human</span></button>
-        <button type="button" data-view="agent" aria-pressed="false" aria-label="Agent view" title="Agent view"><span aria-hidden="true">🤖</span><span class="label">Agent</span></button>
-      </span>
       <button class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Toggle light and dark theme">🌗</button>
     </div>
   </nav>
 </header>
+
+<fieldset class="view-switch">
+  <legend class="visually-hidden">View this site as</legend>
+  <label><input type="radio" name="view" value="human" checked autocomplete="off">Human</label>
+  <label><input type="radio" name="view" value="agent" autocomplete="off">Agent</label>
+</fieldset>
 
 <div class="container">
 
@@ -620,9 +630,7 @@
 
   function setView(view) {
     for (const name in views) views[name].hidden = name !== view;
-    document.querySelectorAll("[data-view]").forEach(button => {
-      button.setAttribute("aria-pressed", String(button.dataset.view === view));
-    });
+    document.querySelector(`.view-switch input[value="${view}"]`).checked = true;
     const url = new URL(location.href);
     if (view === "agent") {
       url.searchParams.set("view", "agent");
@@ -634,10 +642,9 @@
     history.replaceState(null, "", url);
   }
 
-  document.querySelectorAll("[data-view]").forEach(button => {
-    button.addEventListener("click", () => {
-      if (button.getAttribute("aria-pressed") === "true") return;
-      setView(button.dataset.view);
+  document.querySelectorAll(".view-switch input").forEach(radio => {
+    radio.addEventListener("change", () => {
+      setView(radio.value);
       window.scrollTo(0, 0);
     });
   });
