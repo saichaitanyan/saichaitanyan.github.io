@@ -16,6 +16,7 @@
       --card: rgba(15, 23, 42, 0.6);
       --border: #1e293b;
       --accent: #6366f1;
+      --header-bg: rgba(2, 6, 23, 0.85);
     }
 
     body.light {
@@ -25,6 +26,7 @@
       --card: rgba(255,255,255,0.7);
       --border: #e2e8f0;
       --accent: #4f46e5;
+      --header-bg: rgba(255, 255, 255, 0.9);
     }
 
     * {
@@ -46,10 +48,24 @@
       padding: 2rem;
     }
 
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--header-bg);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
     nav {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-end;
       align-items: center;
+      max-width: 1000px;
+      margin: auto;
+      padding: 0.9rem 2rem;
+      white-space: nowrap;
     }
 
     nav a {
@@ -64,6 +80,9 @@
     }
 
     .theme-toggle {
+      margin-left: 1.5rem;
+      background: none;
+      color: var(--text);
       cursor: pointer;
       border: 1px solid var(--border);
       padding: 6px 10px;
@@ -73,6 +92,11 @@
 
     section {
       margin-top: 3.5rem;
+      scroll-margin-top: 5rem;
+    }
+
+    .container > section:first-child {
+      margin-top: 1.5rem;
     }
 
     h1 {
@@ -119,6 +143,9 @@
       background: var(--card);
       backdrop-filter: blur(10px);
       transition: all 0.3s ease;
+    }
+
+    .card[onclick] {
       cursor: pointer;
     }
 
@@ -177,32 +204,61 @@
       opacity: 1;
       transform: translateY(0);
     }
+
+    .skill-group {
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 1.25rem;
+      }
+
+      nav {
+        padding: 0.8rem 1.25rem;
+      }
+
+      nav a,
+      .theme-toggle {
+        margin-left: 0.8rem;
+      }
+
+      nav a {
+        font-size: 0.8rem;
+      }
+
+      h1 {
+        font-size: 2.4rem;
+      }
+    }
   </style>
 </head>
 
 <body>
 
-<div class="container">
-
-  <!-- NAV -->
+<!-- HEADER -->
+<header class="site-header">
   <nav>
-    <div></div>
     <div>
+      <a href="#">Home</a>
       <a href="#projects">Work</a>
       <a href="#experience">Experience</a>
       <a href="#skills">Skills</a>
-      <span class="theme-toggle" onclick="toggleTheme()">🌗</span>
+      <button class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Toggle light and dark theme">🌗</button>
     </div>
   </nav>
+</header>
+
+<div class="container">
 
   <!-- HERO -->
   <section class="fade">
     <h1>Sai Chaitanya <span>Nare</span></h1>
 
     <p>
-      Senior Software Engineer (SDE-III) with 8+ years of experience building scalable,
-      cloud-native systems and developer-focused products. I specialize in designing
-      intuitive interfaces over complex architectures.
+      Senior Software Engineer with 9+ years of experience modernizing legacy enterprise
+      platforms and building serverless, event-driven systems. I currently design agent-first
+      operations software at JPMorgan Chase and build AI tools for developers.
     </p>
 
     <a class="btn primary" href="https://www.linkedin.com/in/nschaitanya" target="_blank">LinkedIn</a>
@@ -213,64 +269,54 @@
   <section id="projects">
     <h2>Featured Work</h2>
 
-    <!-- QMD UI -->
-    <div class="card fade" onclick="openLink('https://github.com/saichaitanyan/qmd-ui')">
-      <h3>QMD UI</h3>
-      <div class="meta">AI-powered Local Knowledge Search Interface</div>
-
-      <p>
-        Built a graphical interface for a hybrid local AI search engine, transforming
-        a CLI-based tool into an intuitive experience.
-      </p>
-
-      <h4>Impact</h4>
-      <ul>
-        <li>Improved knowledge retrieval speed</li>
-        <li>Removed CLI dependency</li>
-        <li>Enhanced developer productivity</li>
-      </ul>
-
-      <div>
-        <span class="tag">React</span>
-        <span class="tag">Node.js</span>
-        <span class="tag">AI</span>
-      </div>
-
-      <div class="link-row">
-        View GitHub →
-      </div>
-    </div>
-
     <!-- ASK GITA -->
-    <div class="card fade" onclick="openLink('https://github.com/saichaitanyan/ask-gita')">
+    <div class="card fade">
       <h3>Ask Gita</h3>
-      <div class="meta">AI-powered Spiritual Guidance Platform</div>
+      <div class="meta">RAG chatbot | Personal project</div>
 
       <p>
-        An intelligent system that maps modern life problems to Bhagavad Gita verses
-        using hybrid RAG + fine-tuned LLM architecture.
+        A chatbot that answers everyday questions with cited Bhagavad Gita verses.
       </p>
 
-      <h4>Architecture</h4>
+      <h4>How it works</h4>
       <ul>
-        <li>Hybrid RAG + Fine-tuned LLM (Qwen2.5-3B)</li>
-        <li>Validation layer for 100% citation accuracy</li>
-        <li>Vector search with ChromaDB + Neo4j graph enrichment</li>
-      </ul>
-
-      <h4>Impact</h4>
-      <ul>
-        <li>10/10 citation accuracy</li>
-        <li>3–4 sec response time</li>
-        <li>Cost-efficient (~$0.15 / 1000 queries)</li>
+        <li>A Python service retrieves relevant verses from Qdrant using BGE embeddings</li>
+        <li>A Spring Boot gateway builds the grounded prompt and calls a hosted LLM</li>
+        <li>Prompts are limited to the retrieved verses and require chapter-and-verse citations</li>
+        <li>Timeouts, a circuit breaker and a concurrency limit protect the LLM calls</li>
       </ul>
 
       <div>
         <span class="tag">Spring Boot</span>
         <span class="tag">Python</span>
-        <span class="tag">LLMs</span>
+        <span class="tag">FastAPI</span>
+        <span class="tag">Qdrant</span>
         <span class="tag">RAG</span>
-        <span class="tag">AWS</span>
+      </div>
+    </div>
+
+    <!-- QMD UI -->
+    <div class="card fade" onclick="openLink('https://github.com/saichaitanyan/qmd-ui')">
+      <h3>QMD UI</h3>
+      <div class="meta">Local document search | Open source</div>
+
+      <p>
+        A web app over the open-source qmd search engine, for private keyword and semantic
+        search of documents on your own machine.
+      </p>
+
+      <h4>What I built</h4>
+      <ul>
+        <li>Search interface with keyword and semantic modes</li>
+        <li>Document collection management</li>
+        <li>Automatic Word-to-Markdown conversion</li>
+      </ul>
+
+      <div>
+        <span class="tag">Node.js</span>
+        <span class="tag">Express</span>
+        <span class="tag">JavaScript</span>
+        <span class="tag">Semantic search</span>
       </div>
 
       <div class="link-row">
@@ -290,7 +336,7 @@
     </p>
 
     <p style="margin-top:10px;">
-      Currently exploring AI systems, RAG architectures, and agent-driven platforms.
+      Currently focused on RAG, multi-agent workflows and keeping humans in control of AI agents.
     </p>
   </section>
 
@@ -299,15 +345,44 @@
     <h2>Experience</h2>
 
     <div class="card fade">
-      <h3>SDE III — JPMorgan Chase</h3>
-      <div class="meta">2024 - Present</div>
-      <p>Building scalable financial systems and cloud-native architecture.</p>
+      <h3>Senior Software Engineer — JPMorgan Chase</h3>
+      <div class="meta">Aug 2024 – Present</div>
+      <ul>
+        <li>Designing an agent-first operations platform with human veto and kill-switch controls, now in architecture review</li>
+        <li>Built a multi-agent GitHub Copilot workflow and a VS Code extension, each used by 30+ team members</li>
+        <li>Extracted production Spring Boot APIs from a stored-procedure-driven .NET monolith</li>
+        <li>Led the .NET 6 to 8 upgrade of a platform managing an estimated 130,000 devices across 5,000+ bank branches</li>
+      </ul>
     </div>
 
     <div class="card fade">
-      <h3>Lead Engineer — tekVizion</h3>
-      <div class="meta">2019 - 2024</div>
-      <p>Led full-stack development and delivered enterprise-grade solutions.</p>
+      <h3>Lead Engineer — TekVizion</h3>
+      <div class="meta">Apr 2022 – Aug 2024</div>
+      <ul>
+        <li>Led a team of 4 engineers and mentored 2</li>
+        <li>Designed a central serverless backend on Azure Functions, Service Bus and PostgreSQL</li>
+        <li>Established CI/CD pipelines that cut deployment time by 70% and supported 40+ zero-downtime deployments a week</li>
+        <li>Rebuilt Power BI dashboards in JavaScript, cutting load time from 2 minutes to under 3 seconds</li>
+      </ul>
+    </div>
+
+    <div class="card fade">
+      <h3>Software Engineer — TekVizion</h3>
+      <div class="meta">Aug 2019 – Apr 2022</div>
+      <ul>
+        <li>Built a SaaS portal with Angular and Azure Functions</li>
+        <li>Built Spring Boot REST APIs integrated with OCR services</li>
+        <li>Refactored monolithic components into microservices</li>
+      </ul>
+    </div>
+
+    <div class="card fade">
+      <h3>Software Developer — NB Technologies</h3>
+      <div class="meta">Jul 2017 – Jul 2019</div>
+      <ul>
+        <li>Developed web applications end to end with Angular and Spring Boot</li>
+        <li>Built Android and iOS apps with Ionic, and web features on the MEAN stack</li>
+      </ul>
     </div>
 
   </section>
@@ -316,15 +391,61 @@
   <section id="skills">
     <h2>Skills</h2>
 
-    <span class="tag">Java</span>
-    <span class="tag">Node.js</span>
-    <span class="tag">Angular</span>
-    <span class="tag">.NET</span>
-    <span class="tag">Spring Boot</span>
-    <span class="tag">AWS</span>
-   <span class="tag">Azure</span> 
-    <span class="tag">System Design</span>
-    <span class="tag">Microservices</span>
+    <div class="skill-group">
+      <div class="meta">AI</div>
+      <span class="tag">RAG</span>
+      <span class="tag">Semantic search</span>
+      <span class="tag">Vector databases</span>
+      <span class="tag">Multi-agent workflows</span>
+      <span class="tag">GitHub Copilot</span>
+    </div>
+
+    <div class="skill-group">
+      <div class="meta">Architecture</div>
+      <span class="tag">Microservices</span>
+      <span class="tag">Event-driven systems</span>
+      <span class="tag">Serverless</span>
+      <span class="tag">Legacy modernization</span>
+    </div>
+
+    <div class="skill-group">
+      <div class="meta">Cloud and DevOps</div>
+      <span class="tag">Azure</span>
+      <span class="tag">Cloud Foundry</span>
+      <span class="tag">Docker</span>
+      <span class="tag">CI/CD</span>
+      <span class="tag">AWS (Certified Cloud Practitioner)</span>
+    </div>
+
+    <div class="skill-group">
+      <div class="meta">Languages and frameworks</div>
+      <span class="tag">Java</span>
+      <span class="tag">Spring Boot</span>
+      <span class="tag">C#</span>
+      <span class="tag">.NET</span>
+      <span class="tag">Python</span>
+      <span class="tag">Node.js</span>
+      <span class="tag">TypeScript</span>
+      <span class="tag">Angular</span>
+    </div>
+
+    <div class="skill-group">
+      <div class="meta">Data and messaging</div>
+      <span class="tag">PostgreSQL</span>
+      <span class="tag">SQL Server</span>
+      <span class="tag">MongoDB</span>
+      <span class="tag">RabbitMQ</span>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education">
+    <h2>Education</h2>
+
+    <div class="card fade">
+      <h3>B.Tech in Electrical and Electronics Engineering</h3>
+      <div class="meta">Sree Venkateswara College of Engineering (JNTU Anantapur) | 2012 – 2016</div>
+    </div>
   </section>
 
   <footer>
