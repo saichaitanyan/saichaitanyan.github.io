@@ -111,6 +111,19 @@
       background: var(--text);
       color: var(--bg);
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      transition: left 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Slides to the corner once the page is scrolled. */
+    .view-switch.docked {
+      left: calc(100% - 1.25rem);
+      transform: translateX(-100%);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .view-switch {
+        transition: none;
+      }
     }
 
     .view-switch label {
@@ -348,6 +361,12 @@
       }
     }
   </style>
+  <noscript>
+    <style>
+      .view-switch, .theme-toggle { display: none; }
+      .fade { opacity: 1; transform: none; }
+    </style>
+  </noscript>
 </head>
 
 <body>
@@ -599,16 +618,24 @@
 <script>
   function toggleTheme() {
     document.body.classList.toggle("light");
-    localStorage.setItem("theme", document.body.classList.contains("light") ? "light" : "dark");
+    try {
+      localStorage.setItem("theme", document.body.classList.contains("light") ? "light" : "dark");
+    } catch {}
   }
 
-  if (localStorage.getItem("theme") === "light") {
-    document.body.classList.add("light");
-  }
+  // Browsers can block storage; the theme then resets on each visit.
+  try {
+    if (localStorage.getItem("theme") === "light") document.body.classList.add("light");
+  } catch {}
 
   function openLink(url) {
     window.open(url, "_blank");
   }
+
+  const viewSwitch = document.querySelector(".view-switch");
+  const dockSwitch = () => viewSwitch.classList.toggle("docked", window.scrollY > 80);
+  window.addEventListener("scroll", dockSwitch, { passive: true });
+  dockSwitch();
 
   // Human / Agent view. profile.md is the only source for the agent view.
   const views = { human: document.getElementById("human-view"), agent: document.getElementById("agent-view") };
@@ -619,7 +646,7 @@
   async function loadMarkdown() {
     if (markdown !== null) return;
     try {
-      const response = await fetch("/profile.md");
+      const response = await fetch("profile.md");
       if (!response.ok) throw new Error(response.status);
       markdown = await response.text();
       agentMd.textContent = markdown;
@@ -628,18 +655,24 @@
     }
   }
 
-  function setView(view) {
+  function showView(view) {
     for (const name in views) views[name].hidden = name !== view;
     document.querySelector(`.view-switch input[value="${view}"]`).checked = true;
+    if (view === "agent") loadMarkdown();
+  }
+
+  function setView(view) {
+    showView(view);
     const url = new URL(location.href);
     if (view === "agent") {
       url.searchParams.set("view", "agent");
       url.hash = "";
-      loadMarkdown();
     } else {
       url.searchParams.delete("view");
     }
-    history.replaceState(null, "", url);
+    try {
+      history.replaceState(null, "", url);
+    } catch {}
   }
 
   document.querySelectorAll(".view-switch input").forEach(radio => {
@@ -667,7 +700,10 @@
     setTimeout(() => { copyButton.textContent = "Copy Markdown"; }, 2000);
   });
 
-  if (new URLSearchParams(location.search).get("view") === "agent") setView("agent");
+  const viewFromUrl = () => new URLSearchParams(location.search).get("view") === "agent" ? "agent" : "human";
+  window.addEventListener("popstate", () => showView(viewFromUrl()));
+  window.addEventListener("pageshow", () => showView(viewFromUrl()));
+  showView(viewFromUrl());
 
   const observer = new IntersectionObserver(entries => {
     entries.forEach(e => {
